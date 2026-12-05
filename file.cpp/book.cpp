@@ -14,7 +14,18 @@ adrBook allocateBook(infotypeBook data)
     return P;
 }
 
-
+void insertFirstBook(ListBook &l, adrBook P)
+{
+    if (l.first == nullptr)
+    {
+        l.first = P;
+    }
+    else
+    {
+        P->next = l.first;
+        l.first = P;
+    }
+}
 
 adrBook findBook(ListBook l, int idBuku)
 {
