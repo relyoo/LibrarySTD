@@ -7,7 +7,7 @@ void createListMember(ListMember &l) {
 }
 
 adrMember allocateMember(infotypeMember data) {
-    adrMember P = new ElMember;
+    adrMember P = new ElmMember;
     P->info = data;
     P->next = nullptr;
     P->prev = nullptr;
