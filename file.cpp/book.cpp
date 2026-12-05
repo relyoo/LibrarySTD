@@ -6,13 +6,7 @@ void createListBook(ListBook &l)
     l.first = nullptr;
 }
 
-adrBook allocateBook(infotypeBook data)
-{
-    adrBook P = new ElmBook;
-    P->info = data;
-    P->next = nullptr;
-    return P;
-}
+
 
 void insertFirstBook(ListBook &l, adrBook P)
 {
