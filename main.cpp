@@ -68,32 +68,24 @@ int main() {
         cout << "Pilih menu (1-5): ";
         cin >> pilihan;
 
-        switch (pilihan) {
-            case 1:
-                menuPeminjam(LP, LR);
-                break;
-            case 2:
-                menuBuku(LB, LR);
-                break;
-            case 3:
-                menuTransaksi(LP, LB, LR);
-                break;
-            case 4:
-                menuLaporan(LP, LB, LR);
-                break;
-            case 5:
-            case 0:
-                cout << "\n*KONFIRMASI KELUAR*\n";
-                cout << "Apakah Anda yakin ingin keluar? (y/n): ";
-                cin >> yakin;
-                if (yakin == 'y' || yakin == 'Y') {
-                    selesai = true;
-                    cout << "Program selesai. Terima kasih.\n";
-                }
-                break;
-            default:
-                cout << "Menu tidak tersedia. Masukkan angka 1 sampai 5.\n";
-                break;
+        if (pilihan == 1) {
+            menuPeminjam(LP, LR);
+        } else if (pilihan == 2) {
+            menuBuku(LB, LR);
+        } else if (pilihan == 3) {
+            menuTransaksi(LP, LB, LR);
+        } else if (pilihan == 4) {
+            menuLaporan(LP, LB, LR);
+        } else if (pilihan == 5 || pilihan == 0) {
+            cout << "\n*KONFIRMASI KELUAR*\n";
+            cout << "Apakah Anda yakin ingin keluar? (y/n): ";
+            cin >> yakin;
+            if (yakin == 'y' || yakin == 'Y') {
+                selesai = true;
+                cout << "Program selesai. Terima kasih.\n";
+            }
+        } else {
+            cout << "Menu tidak tersedia. Masukkan angka 1 sampai 5.\n";
         }
     }
 
