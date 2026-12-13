@@ -7,8 +7,9 @@
 
 using namespace std;
 
-void pinjambuku(ListPeminjam &L, ListBuku &LB);
-void kembalikanbuku(ListPeminjam &L, ListBuku &LB);
-void detailltransaksi(ListPeminjam L, ListBuku LB);
+void pinjambuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR);
+void kembalikanbuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR);
+void detailltransaksi(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR);
+void menutransaksi(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR);
 
 #endif
