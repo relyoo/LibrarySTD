@@ -21,6 +21,7 @@ int hitungPeminjamBuku(ListPeminjam L, adrBuku q) {
             }
             r = r->next;
         }
+        
         p = p->next;
     }
     return jumlah;
