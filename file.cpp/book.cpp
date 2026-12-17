@@ -1,25 +1,25 @@
 #include "../file.h/book.h"
 
 void createListBuku(ListBuku &LB) {
-    LB.first = NULL;
-    LB.last = NULL;
+    LB.first = nullptr;
+    LB.last = nullptr;
 }
 
 adrBuku alokasiBuku(infotypeBuku data) {
     adrBuku P = new elmBuku;
     P->info = data;
-    P->next = NULL;
-    P->prev = NULL;
+    P->next = nullptr;
+    P->prev = nullptr;
     return P;
 }
 
 void tambahBuku(ListBuku &LB, infotypeBuku data) {
-    if (cariBukuByID(LB, data.idBuku) != NULL) {
+    if (cariBukuByID(LB, data.idBuku) != nullptr) {
         cout << "Gagal: ID Buku sudah terdaftar.\n";
         return;
     }
     adrBuku P = alokasiBuku(data);
-    if (LB.first == NULL) {
+    if (LB.first == nullptr) {
         LB.first = P;
         LB.last = P;
     } else {
@@ -32,18 +32,18 @@ void tambahBuku(ListBuku &LB, infotypeBuku data) {
 
 adrBuku cariBukuByID(ListBuku LB, string idBuku) {
     adrBuku P = LB.first;
-    while (P != NULL) {
+    while (P != nullptr) {
         if (P->info.idBuku == idBuku) {
             return P;
         }
         P = P->next;
     }
-    return NULL;
+    return nullptr;
 }
 
 bool updateBuku(ListBuku &LB, string idBuku) {
     adrBuku P = cariBukuByID(LB, idBuku);
-    if (P == NULL) {
+    if (P == nullptr) {
         return false;
     }
     cin.ignore();
@@ -58,7 +58,7 @@ bool updateBuku(ListBuku &LB, string idBuku) {
 
 bool hapusBuku(ListBuku &LB, ListRelasi LR, string idBuku) {
     adrBuku P = cariBukuByID(LB, idBuku);
-    if (P == NULL) {
+    if (P == nullptr) {
         cout << "Buku tidak ditemukan.\n";
         return false;
     }
@@ -68,14 +68,14 @@ bool hapusBuku(ListBuku &LB, ListRelasi LR, string idBuku) {
     }
 
     if (P == LB.first && P == LB.last) {
-        LB.first = NULL;
-        LB.last = NULL;
+        LB.first = nullptr;
+        LB.last = nullptr;
     } else if (P == LB.first) {
         LB.first = P->next;
-        LB.first->prev = NULL;
+        LB.first->prev = nullptr;
     } else if (P == LB.last) {
         LB.last = P->prev;
-        LB.last->next = NULL;
+        LB.last->next = nullptr;
     } else {
         P->prev->next = P->next;
         P->next->prev = P->prev;
@@ -86,14 +86,14 @@ bool hapusBuku(ListBuku &LB, ListRelasi LR, string idBuku) {
 }
 
 void tampilSemuaBuku(ListBuku LB) {
-    if (LB.first == NULL) {
+    if (LB.first == nullptr) {
         cout << "Belum ada data buku.\n";
         return;
     }
     adrBuku P = LB.first;
     int no = 1;
     cout << "\n--- DAFTAR SEMUA BUKU ---\n";
-    while (P != NULL) {
+    while (P != nullptr) {
         cout << no++ << ". [" << P->info.idBuku << "] "
              << P->info.judul << " - " << P->info.penulis
              << " | Stok: " << P->info.stok
@@ -105,13 +105,13 @@ void tampilSemuaBuku(ListBuku LB) {
 adrBST alokasiBST(infotypeBuku data) {
     adrBST node = new nodeBST;
     node->info = data;
-    node->left = NULL;
-    node->right = NULL;
+    node->left = nullptr;
+    node->right = nullptr;
     return node;
 }
 
 void insertBSTJudul(adrBST &root, infotypeBuku data) {
-    if (root == NULL) {
+    if (root == nullptr) {
         root = alokasiBST(data);
     } else if (data.judul < root->info.judul) {
         insertBSTJudul(root->left, data);
@@ -121,7 +121,7 @@ void insertBSTJudul(adrBST &root, infotypeBuku data) {
 }
 
 adrBST searchBSTJudul(adrBST root, string judul) {
-    if (root == NULL || root->info.judul == judul) {
+    if (root == nullptr || root->info.judul == judul) {
         return root;
     }
     if (judul < root->info.judul) {
@@ -131,7 +131,7 @@ adrBST searchBSTJudul(adrBST root, string judul) {
 }
 
 void insertBSTPopuler(adrBST &root, infotypeBuku data) {
-    if (root == NULL) {
+    if (root == nullptr) {
         root = alokasiBST(data);
     } else if (data.totalPinjam < root->info.totalPinjam) {
         insertBSTPopuler(root->left, data);
@@ -147,7 +147,7 @@ void insertBSTPopuler(adrBST &root, infotypeBuku data) {
 }
 
 void tampilPopulerBST(adrBST root, int &nomor) {
-    if (root != NULL) {
+    if (root != nullptr) {
         tampilPopulerBST(root->right, nomor);
         cout << nomor++ << ". " << root->info.judul
              << " (" << root->info.idBuku << ") - Dipinjam "
@@ -158,11 +158,11 @@ void tampilPopulerBST(adrBST root, int &nomor) {
 }
 
 void hapusTreeBST(adrBST &root) {
-    if (root != NULL) {
+    if (root != nullptr) {
         hapusTreeBST(root->left);
         hapusTreeBST(root->right);
         delete root;
-        root = NULL;
+        root = nullptr;
     }
 }
 
@@ -216,7 +216,7 @@ void menuBuku(ListBuku &LB, ListRelasi LR) {
                 cout << "Masukkan ID Buku: ";
                 cin >> id;
                 adrBuku hasil = cariBukuByID(LB, id);
-                if (hasil != NULL) {
+                if (hasil != nullptr) {
                     cout << "Ditemukan: " << hasil->info.judul
                          << " | Penulis: " << hasil->info.penulis
                          << " | Stok: " << hasil->info.stok
@@ -225,9 +225,9 @@ void menuBuku(ListBuku &LB, ListRelasi LR) {
                     cout << "Buku tidak ditemukan.\n";
                 }
             } else if (metode == 2) {
-                adrBST rootJudul = NULL;
+                adrBST rootJudul = nullptr;
                 adrBuku P = LB.first;
-                while (P != NULL) {
+                while (P != nullptr) {
                     insertBSTJudul(rootJudul, P->info);
                     P = P->next;
                 }
@@ -236,7 +236,7 @@ void menuBuku(ListBuku &LB, ListRelasi LR) {
                 cout << "Masukkan Judul Buku persis: ";
                 getline(cin, judulCari);
                 adrBST ketemu = searchBSTJudul(rootJudul, judulCari);
-                if (ketemu != NULL) {
+                if (ketemu != nullptr) {
                     cout << "Ditemukan via BST: [" << ketemu->info.idBuku << "] "
                          << ketemu->info.judul << " - " << ketemu->info.penulis
                          << " | Stok: " << ketemu->info.stok << "\n";
@@ -246,12 +246,12 @@ void menuBuku(ListBuku &LB, ListRelasi LR) {
                 hapusTreeBST(rootJudul);
             }
         } else if (pilih == 5) {
-            if (LB.first == NULL) {
+            if (LB.first == nullptr) {
                 cout << "Data buku masih kosong.\n";
             } else {
-                adrBST rootPopuler = NULL;
+                adrBST rootPopuler = nullptr;
                 adrBuku P = LB.first;
-                while (P != NULL) {
+                while (P != nullptr) {
                     insertBSTPopuler(rootPopuler, P->info);
                     P = P->next;
                 }
