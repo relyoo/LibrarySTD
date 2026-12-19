@@ -1,35 +1,15 @@
 #ifndef PEMINJAM_H
 #define PEMINJAM_H
 
-#include <iostream>
-#include <string>
+#include "book.h"   
 
-using namespace std;
-
-struct infopeminjam {
-    string idpeminjam;
-    string namapeminjam;
-    string nopeminjam;
-};
-
-typedef struct elmpeminjam *adrpeminjam;
-
-struct elmpeminjam {
-    infopeminjam info;
-    adrpeminjam next;
-};
-
-struct listpeminjam {
-    adrpeminjam first;
-};
-
-void createlistpeminjam(listpeminjam &LP);
-adrpeminjam alokasipeminjam(infopeminjam data);
-void tambahpeminjam(listpeminjam &LP, infopeminjam data);
-adrpeminjam caripeminjampakeid(listpeminjam LP, string idpeminjam);
-void hapuspeminjam(listpeminjam &LP, string idpeminjam);
-void updatepeminjam(listpeminjam &LP, string idpeminjam);
-void tampilpeminjam(listpeminjam LP);
-void menupeminjam(listpeminjam &LP, ListRelasi &LR);
+void createListPeminjam(ListPeminjam &LP);
+adrPeminjam alokasiPeminjam(infotypePeminjam data);
+void tambahPeminjam(ListPeminjam &LP, infotypePeminjam data);
+adrPeminjam cariPeminjamByID(ListPeminjam LP, string idPeminjam);
+void hapusPeminjam(ListPeminjam &LP, ListRelasi &LR, string idPeminjam);
+void updatePeminjam(ListPeminjam &LP);
+void tampilPeminjam(ListPeminjam LP);
+void menuPeminjam(ListPeminjam &LP, ListRelasi &LR);
 
 #endif

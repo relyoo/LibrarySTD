@@ -1,49 +1,48 @@
-#include "laporan.h"
+#include "../file.h/laporan.h"
 
-int hitungBukuDipinjam(adrPeminjam p) {
+// jumlah buku yang sedang dipinjam oleh peminjam p
+int hitungBukuDipinjam(ListRelasi LR, adrPeminjam p) {
     int jumlah = 0;
-    adrRelasi r = p->firstRelasi;
+    adrRelasi r = LR.first;
     while (r != nullptr) {
-        jumlah++;
+        if (r->parent == p) {
+            jumlah++;
+        }
         r = r->next;
     }
     return jumlah;
 }
 
-int hitungPeminjamBuku(ListPeminjam L, adrBuku q) {
+// jumlah peminjam yang sedang meminjam buku q
+int hitungPeminjamBuku(ListRelasi LR, adrBuku q) {
     int jumlah = 0;
-    adrPeminjam p = L.first;
-    while (p != nullptr) {
-        adrRelasi r = p->firstRelasi;
-        while (r != nullptr) {
-            if (r->buku == q) {
-                jumlah++;
-            }
-            r = r->next;
+    adrRelasi r = LR.first;
+    while (r != nullptr) {
+        if (r->child == q) {
+            jumlah++;
         }
-        
-        p = p->next;
+        r = r->next;
     }
     return jumlah;
 }
 
-int hitungTotalTransaksi(ListPeminjam L) {
+int hitungTotalTransaksi(ListRelasi LR) {
     int total = 0;
-    adrPeminjam p = L.first;
-    while (p != nullptr) {
-        total = total + hitungBukuDipinjam(p);
-        p = p->next;
+    adrRelasi r = LR.first;
+    while (r != nullptr) {
+        total++;
+        r = r->next;
     }
     return total;
 }
 
-void tampilPeminjamDanBuku(ListPeminjam L) {
+void tampilPeminjamDanBuku(ListPeminjam L, ListRelasi LR) {
     cout << endl;
     cout << "=================================================" << endl;
     cout << "      LAPORAN PEMINJAM & BUKU YANG DIPINJAM      " << endl;
     cout << "=================================================" << endl;
 
-    if (isEmptyPeminjam(L)) {
+    if (L.first == nullptr) {
         cout << "Belum ada data peminjam." << endl;
         return;
     }
@@ -51,38 +50,39 @@ void tampilPeminjamDanBuku(ListPeminjam L) {
     int no = 1;
     adrPeminjam p = L.first;
     while (p != nullptr) {
-        cout << no << ". " << p->info.nama << " (ID: " << p->info.id << ")" << endl;
+        cout << no << ". " << p->info.nama << " (ID: " << p->info.idPeminjam << ")" << endl;
 
-        if (isEmptyRelasi(p)) {
-            cout << "   - Tidak sedang meminjam buku" << endl;
-        } else {
-            int i = 1;
-            adrRelasi r = p->firstRelasi;
-            while (r != nullptr) {
-                cout << "   " << i << ". " << r->buku->info.judul
-                     << " (" << r->buku->info.kode << ")"
-                     << " - dipinjam " << r->tglPinjam << endl;
+        int i = 1;
+        adrRelasi r = LR.first;
+        while (r != nullptr) {
+            if (r->parent == p) {
+                cout << "   " << i << ". " << r->child->info.judul
+                     << " (" << r->child->info.idBuku << ")"
+                     << " - dipinjam " << r->tanggalPinjam << endl;
                 i++;
-                r = r->next;
             }
+            r = r->next;
         }
-        cout << "   Total: " << hitungBukuDipinjam(p) << " buku" << endl;
+        if (i == 1) {
+            cout << "   - Tidak sedang meminjam buku" << endl;
+        }
+        cout << "   Total: " << hitungBukuDipinjam(LR, p) << " buku" << endl;
         cout << "-------------------------------------------------" << endl;
 
         no++;
         p = p->next;
     }
     cout << "Total peminjam  : " << no - 1 << endl;
-    cout << "Total transaksi : " << hitungTotalTransaksi(L) << endl;
+    cout << "Total transaksi : " << hitungTotalTransaksi(LR) << endl;
 }
 
-void tampilBukuDanPeminjam(ListPeminjam L, ListBuku LB) {
+void tampilBukuDanPeminjam(ListPeminjam L, ListBuku LB, ListRelasi LR) {
     cout << endl;
     cout << "=================================================" << endl;
     cout << "     LAPORAN BUKU & SIAPA SAJA YANG MEMINJAM     " << endl;
     cout << "=================================================" << endl;
 
-    if (isEmptyBuku(LB)) {
+    if (LB.first == nullptr) {
         cout << "Belum ada data buku." << endl;
         return;
     }
@@ -90,20 +90,19 @@ void tampilBukuDanPeminjam(ListPeminjam L, ListBuku LB) {
     int no = 1;
     adrBuku q = LB.first;
     while (q != nullptr) {
-        cout << no << ". " << q->info.judul << " (" << q->info.kode << ")" << endl;
-        cout << "   Penulis: " << q->info.penulis << ", " << q->info.tahun << endl;
+        cout << no << ". " << q->info.judul << " (" << q->info.idBuku << ")" << endl;
+        cout << "   Penulis: " << q->info.penulis << " | Stok: " << q->info.stok << endl;
 
         int i = 0;
-        adrPeminjam p = L.first;
-        while (p != nullptr) {
-            adrRelasi r = searchRelasi(p, q->info.kode);
-            if (r != nullptr) {
+        adrRelasi r = LR.first;
+        while (r != nullptr) {
+            if (r->child == q) {
                 i++;
-                cout << "   " << i << ". " << p->info.nama
-                     << " (ID: " << p->info.id << ")"
-                     << " - dipinjam " << r->tglPinjam << endl;
+                cout << "   " << i << ". " << r->parent->info.nama
+                     << " (ID: " << r->parent->info.idPeminjam << ")"
+                     << " - dipinjam " << r->tanggalPinjam << endl;
             }
-            p = p->next;
+            r = r->next;
         }
 
         if (i == 0) {
@@ -118,7 +117,7 @@ void tampilBukuDanPeminjam(ListPeminjam L, ListBuku LB) {
     }
 }
 
-void tampilBukuAktif(ListPeminjam L, ListBuku LB) {
+void tampilBukuAktif(ListBuku LB, ListRelasi LR) {
     cout << endl;
     cout << "=================================================" << endl;
     cout << "        DAFTAR BUKU YANG SEDANG DIPINJAM         " << endl;
@@ -127,10 +126,10 @@ void tampilBukuAktif(ListPeminjam L, ListBuku LB) {
     int no = 0;
     adrBuku q = LB.first;
     while (q != nullptr) {
-        int jumlah = hitungPeminjamBuku(L, q);
+        int jumlah = hitungPeminjamBuku(LR, q);
         if (jumlah > 0) {
             no++;
-            cout << no << ". " << q->info.judul << " (" << q->info.kode << ")"
+            cout << no << ". " << q->info.judul << " (" << q->info.idBuku << ")"
                  << " - " << jumlah << " peminjam" << endl;
         }
         q = q->next;
@@ -143,28 +142,64 @@ void tampilBukuAktif(ListPeminjam L, ListBuku LB) {
     cout << "Total buku aktif dipinjam: " << no << endl;
 }
 
-void menuLaporan(ListPeminjam L, ListBuku LB) {
-    string pilih;  
+// mencari buku paling banyak dipinjam memakai BST (kunci: totalPinjam)
+void tampilBukuTerbanyak(ListBuku LB) {
+    cout << endl;
+    cout << "=================================================" << endl;
+    cout << "      BUKU PALING BANYAK DIPINJAM (BST)          " << endl;
+    cout << "=================================================" << endl;
+
+    if (LB.first == nullptr) {
+        cout << "Data buku masih kosong." << endl;
+        return;
+    }
+
+    adrBST root = nullptr;
+    adrBuku P = LB.first;
+    while (P != nullptr) {
+        insertBSTPopuler(root, P->info);
+        P = P->next;
+    }
+
+    adrBST terbanyak = cariTerbanyakBST(root);
+    if (terbanyak->info.totalPinjam == 0) {
+        cout << "Belum ada transaksi peminjaman." << endl;
+    } else {
+        cout << "Terbanyak: " << terbanyak->info.judul << " ("
+             << terbanyak->info.idBuku << ") - dipinjam "
+             << terbanyak->info.totalPinjam << " kali" << endl;
+        cout << "\nPeringkat semua buku:" << endl;
+        int nomor = 1;
+        tampilPopulerBST(root, nomor);
+    }
+    hapusTreeBST(root);
+}
+
+void menuLaporan(ListPeminjam L, ListBuku LB, ListRelasi LR) {
+    string pilih;
     do {
-        cout << endl;
-        cout << "--- MENU LAPORAN ---" << endl;
+        cout << "\n*LAPORAN / TAMPILAN DATA*" << endl;
+        cout << "\n--- MENU LAPORAN ---" << endl;
         cout << "1. Tampil Semua Peminjam & Buku yang Dipinjam" << endl;
         cout << "2. Tampil Semua Buku & Siapa Saja yang Meminjam" << endl;
         cout << "3. Tampil Daftar Buku yang Sedang Dipinjam (Aktif)" << endl;
-        cout << "4. Kembali ke Menu Utama" << endl;
+        cout << "4. Cari Buku Paling Banyak Dipinjam (BST)" << endl;
+        cout << "5. Kembali ke Menu Utama" << endl;
         cout << "Pilih menu: ";
         cin >> pilih;
 
         if (pilih == "1") {
-            tampilPeminjamDanBuku(L);
+            tampilPeminjamDanBuku(L, LR);
         } else if (pilih == "2") {
-            tampilBukuDanPeminjam(L, LB);
+            tampilBukuDanPeminjam(L, LB, LR);
         } else if (pilih == "3") {
-            tampilBukuAktif(L, LB);
+            tampilBukuAktif(LB, LR);
         } else if (pilih == "4") {
+            tampilBukuTerbanyak(LB);
+        } else if (pilih == "5") {
             cout << "Kembali ke menu utama..." << endl;
         } else {
             cout << "Pilihan tidak valid, coba lagi." << endl;
         }
-    } while (pilih != "4");
+    } while (pilih != "5");
 }

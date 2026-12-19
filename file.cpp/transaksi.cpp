@@ -1,16 +1,51 @@
-#include "transaksi.h"
+#include "../file.h/transaksi.h"
 
-void pinjambuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
-    string idPeminjam, idBuku;
+// mencari relasi antara peminjam p dan buku b
+adrRelasi cariRelasi(ListRelasi LR, adrPeminjam p, adrBuku b){
+    adrRelasi r = LR.first;
+    while (r != nullptr) {
+        if (r->parent == p && r->child == b) {
+            return r;
+        }
+        r = r->next;
+    }
+    return nullptr;
+}
+
+// menghapus relasi r dari list relasi
+void hapusRelasi(ListRelasi &LR, adrRelasi r){
+    if (LR.first == nullptr || r == nullptr) {
+        return;
+    }
+    if (LR.first == r) {
+        LR.first = r->next;
+    } else {
+        adrRelasi prev = LR.first;
+        while (prev->next != nullptr && prev->next != r) {
+            prev = prev->next;
+        }
+        if (prev->next == nullptr) {
+            return;
+        }
+        prev->next = r->next;
+    }
+    delete r;
+}
+
+void pinjamBuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
+    string idPeminjam, idBuku, tanggal;
     cout << "\n===== PINJAM BUKU =====" << endl;
     cout << "Masukkan ID Peminjam: ";
     cin >> idPeminjam;
 
-    adrPeminjam p = caripeminjampakeid(LP, idPeminjam);
+    adrPeminjam p = cariPeminjamByID(LP, idPeminjam);
     if (p == nullptr) {
         cout << "Data peminjam tidak ditemukan." << endl;
         return;
     }
+
+    cout << "Masukkan ID Buku: ";
+    cin >> idBuku;
 
     adrBuku b = cariBukuByID(LB, idBuku);
     if (b == nullptr) {
@@ -18,20 +53,21 @@ void pinjambuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
         return;
     }
 
-    adrRelasi r = LR.first;
-    while (r != nullptr) {
-        if (r->parent == p && r->child == b) {
-            cout << "Peminjam ini sudah meminjam buku ini!!" << endl;
-            return;
-        }
-        r = r->next;
+    if (b->info.stok <= 0) {
+        cout << "Stok buku habis, buku tidak bisa dipinjam." << endl;
+        return;
+    }
+
+    if (cariRelasi(LR, p, b) != nullptr) {
+        cout << "Peminjam ini sudah meminjam buku ini!!" << endl;
+        return;
     }
 
     cout<< "Masukkan tanggal pinjam (format: YYYY-MM-DD): ";
     cin >> tanggal;
 
     adrRelasi newRelasi = new elmRelasi;
-    
+
     newRelasi->parent = p;
     newRelasi->child = b;
     newRelasi->tanggalPinjam = tanggal;
@@ -48,8 +84,8 @@ void pinjambuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
         last->next = newRelasi;
     }
 
-    B->info.stok--;
-    B->info.totalPinjam++;
+    b->info.stok--;
+    b->info.totalPinjam++;
 
     cout << "\nPeminjaman Buku Berhasil!" << endl;
     cout << "Peminjam : " << p->info.nama << endl;
@@ -57,13 +93,13 @@ void pinjambuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
     cout << "Tanggal : " << tanggal << endl;
 }
 
-void kembalikanbuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
+void kembalikanBuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
     string idPeminjam, idBuku;
     cout << "\n===== KEMBALIKAN BUKU =====" << endl;
     cout << "Masukkan ID Peminjam: ";
     cin >> idPeminjam;
 
-    adrPeminjam p = caripeminjampakeid(LP, idPeminjam);
+    adrPeminjam p = cariPeminjamByID(LP, idPeminjam);
     if (p == nullptr) {
         cout << "Data peminjam tidak ditemukan." << endl;
         return;
@@ -85,8 +121,8 @@ void kembalikanbuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
     }
 
     // Proses pengembalian buku
-    B->info.stok++;
-    B->info.totalPinjam--;
+    // (totalPinjam tidak dikurangi: itu riwayat untuk BST buku terpopuler)
+    b->info.stok++;
 
     // Hapus relasi
     hapusRelasi(LR, r);
@@ -96,14 +132,14 @@ void kembalikanbuku(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
     cout << "Buku : " << b->info.judul << endl;
 }
 
-void detailltransaksi(ListPeminjam LP, ListBuku LB, ListRelasi LR){
+void detailTransaksi(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
     string idPeminjam;
 
     cout << "\n===== DETAIL TRANSAKSI =====" << endl;
     cout << "Masukkan ID Peminjam: ";
     cin >> idPeminjam;
 
-    adrPeminjam p = caripeminjampakeid(LP, idPeminjam);
+    adrPeminjam p = cariPeminjamByID(LP, idPeminjam);
     if (p == nullptr) {
         cout << "Data peminjam tidak ditemukan." << endl;
         return;
@@ -135,28 +171,34 @@ void detailltransaksi(ListPeminjam LP, ListBuku LB, ListRelasi LR){
     }
 }
 
-void menutransaksi(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
-    int pilihan;
+void menuTransaksi(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR){
+    int pilihan = 0;
 
-    cout << "\n================================" << endl;
-    cout << "         MENU TRANSAKSI         " << endl;
-    cout << "================================" << endl;
-    cout << "1. Pinjam Buku" << endl;
-    cout << "2. Kembalikan Buku" << endl;
-    cout << "3. Detail Transaksi" << endl;
-    cout << "4. Keluar" << endl;
-    cout << "Pilih menu: ";
-    cin >> pilihan;
+    while (pilihan != 4) {
+        cout << "\n*MANAJEMEN TRANSAKSI PEMINJAMAN*" << endl;
+        cout << "\n--- MENU TRANSAKSI ---" << endl;
+        cout << "1. Pinjam Buku (Tambah Relasi)" << endl;
+        cout << "2. Kembalikan Buku (Hapus Relasi)" << endl;
+        cout << "3. Lihat Detail Transaksi (Cari Relasi)" << endl;
+        cout << "4. Kembali ke Menu Utama" << endl;
+        cout << "Pilih menu: ";
+        cin >> pilihan;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            pilihan = -1;
+        }
 
-    if (pilihan == 1) {
-        pinjambuku(LP, LB, LR);
-    } else if (pilihan == 2) {
-        kembalikanbuku(LP, LB, LR);
-    } else if (pilihan == 3) {
-        detailltransaksi(LP, LB, LR);
-    } else if (pilihan == 4) {
-        cout << "Kembali ke Menu Utama..." << endl;
-    } else {
-        cout << "Pilihan tidak valid." << endl;
+        if (pilihan == 1) {
+            pinjamBuku(LP, LB, LR);
+        } else if (pilihan == 2) {
+            kembalikanBuku(LP, LB, LR);
+        } else if (pilihan == 3) {
+            detailTransaksi(LP, LB, LR);
+        } else if (pilihan == 4) {
+            cout << "Kembali ke Menu Utama..." << endl;
+        } else {
+            cout << "Pilihan tidak valid." << endl;
+        }
     }
-}
+}  

@@ -1,33 +1,38 @@
-#include "peminjam.h"
-#include "book.h"
+#include "../file.h/peminjam.h"
 
-void createlistpeminjam(listpeminjam &LP){
+void createListPeminjam(ListPeminjam &LP){
     LP.first = nullptr;
 }
 
-adrpeminjam alokasipeminjam(infopeminjam data){
-    adrpeminjam P = new elmpeminjam;
+adrPeminjam alokasiPeminjam(infotypePeminjam data){
+    adrPeminjam P = new elmPeminjam;
     P->info = data;
     P->next = nullptr;
     return P;
 }
-void tambahpeminjam(listpeminjam &LP, infopeminjam data){
-    adrpeminjam P = alokasipeminjam(data);
+
+void tambahPeminjam(ListPeminjam &LP, infotypePeminjam data){
+    if (cariPeminjamByID(LP, data.idPeminjam) != nullptr) {
+        cout << "Gagal: ID Peminjam sudah terdaftar!" << endl;
+        return;
+    }
+    adrPeminjam P = alokasiPeminjam(data);
     if (LP.first == nullptr) {
         LP.first = P;
     } else {
-        adrpeminjam Q = LP.first;
+        adrPeminjam Q = LP.first;
         while (Q->next != nullptr) {
             Q = Q->next;
         }
         Q->next = P;
     }
+    cout << "Data peminjam berhasil ditambahkan!" << endl;
 }
 
-adrpeminjam caripeminjampakeid(listpeminjam LP, string idpeminjam){
-    adrpeminjam P = LP.first;
+adrPeminjam cariPeminjamByID(ListPeminjam LP, string idPeminjam){
+    adrPeminjam P = LP.first;
     while (P != nullptr) {
-        if (P->info.id == idpeminjam) {
+        if (P->info.idPeminjam == idPeminjam) {
             return P;
         }
         P = P->next;
@@ -35,21 +40,23 @@ adrpeminjam caripeminjampakeid(listpeminjam LP, string idpeminjam){
     return nullptr;
 }
 
-void hapuspeminjam(listpeminjam &LP, string idpeminjam){
-    adrpeminjam P = caripeminjampakeid(LP, idpeminjam);
+void hapusPeminjam(ListPeminjam &LP, ListRelasi &LR, string idPeminjam){
+    adrPeminjam P = cariPeminjamByID(LP, idPeminjam);
     if (P == nullptr) {
-        cout << "Data peminjam tidak diemukan!" << endl;
+        cout << "Data peminjam tidak ditemukan!" << endl;
         return;
     }
 
+    // hapus semua relasi (anak) milik peminjam ini, stok buku dikembalikan
     adrRelasi prevr = nullptr;
-    adrRelasi rsekarang = LP.first;
+    adrRelasi rsekarang = LR.first;
 
-    while (rsekarang !=nullptr) {
+    while (rsekarang != nullptr) {
         if (rsekarang->parent == P){
             adrRelasi hapus = rsekarang;
+            rsekarang->child->info.stok++;
             if (prevr == nullptr) {
-                LP.first = rsekarang->next;
+                LR.first = rsekarang->next;
             } else {
                 prevr->next = rsekarang->next;
             }
@@ -61,10 +68,11 @@ void hapuspeminjam(listpeminjam &LP, string idpeminjam){
         }
     }
 
-    adrpeminjam prev = nullptr;
-    adrpeminjam rygini  = LP.first;
+    // hapus peminjam dari list
+    adrPeminjam prev = nullptr;
+    adrPeminjam rygini = LP.first;
 
-    whle(rygini != nullptr && rygini != P) {
+    while (rygini != nullptr && rygini != P) {
         prev = rygini;
         rygini = rygini->next;
     }
@@ -78,118 +86,122 @@ void hapuspeminjam(listpeminjam &LP, string idpeminjam){
     delete rygini;
     cout << "Data peminjam berhasil dihapus!" << endl;
 }
-void updatepeminjam(listpeminjam &LP, string idpeminjam){
-    string idpeminjam;
+
+void updatePeminjam(ListPeminjam &LP){
+    string idPeminjam;
 
     cout << "===== UPDATE DATA PEMINJAM =====" << endl;
     cout << "Masukan ID Peminjam : ";
-    cin >> idpeminjam;
+    cin >> idPeminjam;
 
-    adrpeminjam P = caripeminjampakeid(LP, idpeminjam);
+    adrPeminjam P = cariPeminjamByID(LP, idPeminjam);
     if (P == nullptr) {
         cout << "Data peminjam tidak ditemukan!" << endl;
         return;
     }
 
     cout << "Data Peminjam Sebelumnya :" << endl;
-    cout << "ID Peminjam : " << P->info.idpeminjam << endl;
-    cout << "Nama Peminjam : " << P->info.namapeminjam << endl;
-    cout << "No Telp : " << P->info.nopeminjam << endl;
+    cout << "ID Peminjam : " << P->info.idPeminjam << endl;
+    cout << "Nama Peminjam : " << P->info.nama << endl;
+    cout << "No Telp : " << P->info.noTelp << endl;
 
     cout << "Masukan Data Peminjam Baru :" << endl;
+    cin.ignore();
     cout << "Nama Peminjam : ";
-    cin >> P->info.namapeminjam;
+    getline(cin, P->info.nama);
     cout << "No Telp : ";
-    cin >> P->info.nopeminjam;
+    cin >> P->info.noTelp;
     cout << "Data peminjam berhasil diupdate!" << endl;
 }
-void tampilpeminjam(listpeminjam LP){
+
+void tampilPeminjam(ListPeminjam LP){
     if (LP.first == nullptr) {
         cout << "Belum ada yang meminjam!" << endl;
         return;
     }
-    adrpeminjam P = LP.first;
+    adrPeminjam P = LP.first;
     cout << "===== DAFTAR PEMINJAM =====" << endl;
     int nomor = 1;
     while (P != nullptr) {
-        couy << "Peminjam ke-" << nomor << endl;
+        cout << "Peminjam ke-" << nomor << endl;
         cout << "-------------------------" << endl;
-        cout << "ID Peminjam : " << P->info.idpeminjam << endl;
-        cout << "Nama Peminjam : " << P->info.namapeminjam << endl;
-        cout << "No Telp : " << P->info.nopeminjam << endl;
+        cout << "ID Peminjam : " << P->info.idPeminjam << endl;
+        cout << "Nama Peminjam : " << P->info.nama << endl;
+        cout << "No Telp : " << P->info.noTelp << endl;
         cout << "-------------------------" << endl;
         P = P->next;
         nomor++;
     }
 }
-void menupeminjam(listpeminjam &LP, ListRelasi &LR){
-    
-void menupeminjam(listpeminjam &LP, listrelasi &LR) {
-    int pilihan;
 
-    cout << "\n===== MANAJEMEN DATA PEMINJAM =====" << endl;
-    cout << "1. Tambah Data Peminjam" << endl;
-    cout << "2. Hapus Data Peminjam" << endl;
-    cout << "3. Update Data Peminjam" << endl;
-    cout << "4. Cari Data Peminjam" << endl;
-    cout << "5. Tampilkan Semua Peminjam" << endl;
-    cout << "6. Kembali ke Menu Utama" << endl;
-    cout << "Pilih menu: ";
-    cin >> pilihan;
+void menuPeminjam(ListPeminjam &LP, ListRelasi &LR) {
+    int pilihan = 0;
 
-    if (pilihan == 1) {
-        infopeminjam data;
+    while (pilihan != 5) {
+        cout << "\n*MANAJEMEN DATA PEMINJAM*" << endl;
+        cout << "\n--- MENU PEMINJAM ---" << endl;
+        cout << "1. Tambah Data Peminjam" << endl;
+        cout << "2. Hapus Data Peminjam" << endl;
+        cout << "3. Update Data Peminjam" << endl;
+        cout << "4. Cari Data Peminjam" << endl;
+        cout << "5. Kembali ke Menu Utama" << endl;
+        cout << "Pilih menu: ";
+        cin >> pilihan;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            pilihan = -1;
+        }
 
-        cout << "ID Peminjam : ";
-        cin >> data.idpeminjam;
+        if (pilihan == 1) {
+            infotypePeminjam data;
 
-        cout << "Nama : ";
-        cin >> data.nama;
+            cout << "ID Peminjam : ";
+            cin >> data.idPeminjam;
 
-        cout << "No. Telp : ";
-        cin >> data.notelp;
+            cin.ignore();
+            cout << "Nama : ";
+            getline(cin, data.nama);
 
-        tambahpeminjam(LP, data);
-        cout << "Data peminjam berhasil ditambahkan!" << endl;
-    }
-    else if (pilihan == 2) {
-        string id;
+            cout << "No. Telp : ";
+            cin >> data.noTelp;
 
-        cout << "Masukkan ID Peminjam : ";
-        cin >> id;
+            tambahPeminjam(LP, data);
+        }
+        else if (pilihan == 2) {
+            string id;
 
-        hapuspeminjam(LP, LR, id);
-    }
-    else if (pilihan == 3) {
-        updatepeminjam(LP);
-    }
-    else if (pilihan == 4) {
-        string id;
+            cout << "Masukkan ID Peminjam : ";
+            cin >> id;
 
-        cout << "Masukkan ID Peminjam: ";
-        cin >> id;
+            hapusPeminjam(LP, LR, id);
+        }
+        else if (pilihan == 3) {
+            updatePeminjam(LP);
+        }
+        else if (pilihan == 4) {
+            string id;
 
-        adrpeminjam P = caripeminjambyid(LP, id);
+            cout << "Masukkan ID Peminjam: ";
+            cin >> id;
 
-        if (P != nullptr) {
-            cout << "\nData Peminjam Ditemukan!" << endl;
-            cout << "ID: " << P->info.idpeminjam << endl;
-            cout << "Nama: " << P->info.nama << endl;
-            cout << "No. Telepon: " << P->info.notelp << endl;
+            adrPeminjam P = cariPeminjamByID(LP, id);
+
+            if (P != nullptr) {
+                cout << "\nData Peminjam Ditemukan!" << endl;
+                cout << "ID: " << P->info.idPeminjam << endl;
+                cout << "Nama: " << P->info.nama << endl;
+                cout << "No. Telepon: " << P->info.noTelp << endl;
+            }
+            else {
+                cout << "Data peminjam tidak ditemukan!" << endl;
+            }
+        }
+        else if (pilihan == 5) {
+            cout << "Kembali ke Menu Utama..." << endl;
         }
         else {
-            cout << "Data peminjam tidak ditemukan!" << endl;
+            cout << "Pilihan tidak valid!" << endl;
         }
     }
-    else if (pilihan == 5) {
-        tampilpeminjam(LP);
-    }
-    else if (pilihan == 6) {
-        cout << "Kembali ke menu utama" << endl;
-    }
-    else {
-        cout << "Pilihan tidak valid!" << endl;
-    }
-}
-
 }

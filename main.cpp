@@ -1,22 +1,10 @@
 #include "file.h/book.h"
-
-void createListPeminjam(ListPeminjam &LP) {
-    LP.first = NULL;
-}
+#include "file.h/peminjam.h"
+#include "file.h/transaksi.h"
+#include "file.h/laporan.h"
 
 void createListRelasi(ListRelasi &LR) {
     LR.first = NULL;
-}
-
-adrPeminjam cariPeminjamByID(ListPeminjam LP, string idPeminjam) {
-    adrPeminjam P = LP.first;
-    while (P != NULL) {
-        if (P->info.idPeminjam == idPeminjam) {
-            return P;
-        }
-        P = P->next;
-    }
-    return NULL;
 }
 
 bool isBukuSedangDipinjam(ListRelasi LR, adrBuku B) {
@@ -28,18 +16,6 @@ bool isBukuSedangDipinjam(ListRelasi LR, adrBuku B) {
         R = R->next;
     }
     return false;
-}
-
-void menuPeminjam(ListPeminjam &LP, ListRelasi &LR) {
-    cout << "\nMenu Peminjam menunggu file dari anggota kelompok.\n";
-}
-
-void menuTransaksi(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR) {
-    cout << "\nMenu Transaksi menunggu file dari anggota kelompok.\n";
-}
-
-void menuLaporan(ListPeminjam LP, ListBuku LB, ListRelasi LR) {
-    cout << "\nMenu Laporan menunggu penggabungan dengan laporan.cpp.\n";
 }
 
 int main() {
@@ -67,6 +43,11 @@ int main() {
         cout << "=========================================\n";
         cout << "Pilih menu (1-5): ";
         cin >> pilihan;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            pilihan = -1;
+        }
 
         if (pilihan == 1) {
             menuPeminjam(LP, LR);
@@ -76,9 +57,9 @@ int main() {
             menuTransaksi(LP, LB, LR);
         } else if (pilihan == 4) {
             menuLaporan(LP, LB, LR);
-        } else if (pilihan == 5 || pilihan == 0) {
+        } else if (pilihan == 5) {
             cout << "\n*KONFIRMASI KELUAR*\n";
-            cout << "Apakah Anda yakin ingin keluar? (y/n): ";
+            cout << "Apakah Anda yakin ingin keluar dari program? (Y/N): ";
             cin >> yakin;
             if (yakin == 'y' || yakin == 'Y') {
                 selesai = true;

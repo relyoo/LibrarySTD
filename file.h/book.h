@@ -1,5 +1,5 @@
-#ifndef BOOK_H_INCLUDED
-#define BOOK_H_INCLUDED
+#ifndef BOOK_H
+#define BOOK_H
 
 #include <iostream>
 #include <string>
@@ -75,15 +75,11 @@ adrBST searchBSTJudul(adrBST root, string judul);
 void insertBSTPopuler(adrBST &root, infotypeBuku data);
 void tampilPopulerBST(adrBST root, int &nomor);
 void hapusTreeBST(adrBST &root);
+adrBST cariTerbanyakBST(adrBST root);
 
 void menuBuku(ListBuku &LB, ListRelasi LR);
 
-void createListPeminjam(ListPeminjam &LP);
 void createListRelasi(ListRelasi &LR);
-adrPeminjam cariPeminjamByID(ListPeminjam LP, string idPeminjam);
 bool isBukuSedangDipinjam(ListRelasi LR, adrBuku B);
-void menuPeminjam(ListPeminjam &LP, ListRelasi &LR);
-void menuTransaksi(ListPeminjam &LP, ListBuku &LB, ListRelasi &LR);
-void menuLaporan(ListPeminjam LP, ListBuku LB, ListRelasi LR);
 
 #endif

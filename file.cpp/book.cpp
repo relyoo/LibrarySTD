@@ -166,19 +166,34 @@ void hapusTreeBST(adrBST &root) {
     }
 }
 
+// node paling kanan = buku dengan totalPinjam terbesar
+adrBST cariTerbanyakBST(adrBST root) {
+    if (root == nullptr) {
+        return nullptr;
+    }
+    while (root->right != nullptr) {
+        root = root->right;
+    }
+    return root;
+}
+
 void menuBuku(ListBuku &LB, ListRelasi LR) {
     int pilih = 0;
-    while (pilih != 6) {
+    while (pilih != 5) {
         cout << "\n*MANAJEMEN DATA BUKU*\n";
         cout << "--- MENU BUKU ---\n";
         cout << "1. Tambah Data Buku\n";
         cout << "2. Hapus Data Buku\n";
         cout << "3. Update Data Buku\n";
-        cout << "4. Cari Data Buku (BST & ID)\n";
-        cout << "5. Rekomendasi Buku Terpopuler (BST)\n";
-        cout << "6. Kembali ke Menu Utama\n";
+        cout << "4. Cari Data Buku\n";
+        cout << "5. Kembali ke Menu Utama\n";
         cout << "Pilih menu: ";
         cin >> pilih;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            pilih = -1;
+        }
 
         if (pilih == 1) {
             infotypeBuku data;
@@ -246,21 +261,6 @@ void menuBuku(ListBuku &LB, ListRelasi LR) {
                 hapusTreeBST(rootJudul);
             }
         } else if (pilih == 5) {
-            if (LB.first == nullptr) {
-                cout << "Data buku masih kosong.\n";
-            } else {
-                adrBST rootPopuler = nullptr;
-                adrBuku P = LB.first;
-                while (P != nullptr) {
-                    insertBSTPopuler(rootPopuler, P->info);
-                    P = P->next;
-                }
-                int nomor = 1;
-                cout << "\n--- REKOMENDASI BUKU TERPOPULER (BST) ---\n";
-                tampilPopulerBST(rootPopuler, nomor);
-                hapusTreeBST(rootPopuler);
-            }
-        } else if (pilih == 6) {
             cout << "Kembali ke Menu Utama...\n";
         } else {
             cout << "Pilihan tidak valid.\n";
